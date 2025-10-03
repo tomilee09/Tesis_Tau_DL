@@ -1,0 +1,139 @@
+# dataset: https://zenodo.org/records/6619768
+# /Users/tomilee09/Desktop/tesis/data
+qq:
+  # qq_train: future/qq_train.parquet
+  qq_test: future/qq_test.parquet
+
+z:
+  # z_train: future/z_train.parquet
+  z_test: future/z_test.parquet
+
+zh:
+  # zh_train: future/zh_train.parquet
+  zh_test: future/zh_test.parquet
+
+new_variables:
+  ### [format] name: formula
+  ### can use functions from `math`, `np` (numpy), and `awkward` in the expression
+  part_mask: ak.ones_like(part_energy)
+  part_pt: np.hypot(part_px, part_py)
+  part_pt_log: np.log(part_pt)
+  part_e_log: np.log(part_energy)
+  part_logptrel: np.log(part_pt/jet_pt)
+  part_logerel: np.log(part_energy/jet_energy)
+  part_deltaR: np.hypot(part_deta, part_dphi)
+  part_d0: np.tanh(part_d0val)
+  part_dz: np.tanh(part_dzval)
+
+
+particles:       
+   pf_points:
+      length: 128
+      pad_mode: wrap
+      vars: 
+         - [part_deta, null]
+         - [part_dphi, null]
+   pf_features:
+      length: 128
+      pad_mode: wrap
+      vars: 
+      ### [format 1]: var_name (no transformation)
+      ### [format 2]: [var_name, 
+      ###              subtract_by(optional, default=None, no transf. if preprocess.method=manual, auto transf. if preprocess.method=auto), 
+      ###              multiply_by(optional, default=1), 
+      ###              clip_min(optional, default=-5), 
+      ###              clip_max(optional, default=5), 
+      ###              pad_value(optional, default=0)]
+         - [part_pt_log, 1.7, 0.7]
+         - [part_e_log, 2.0, 0.7]
+         - [part_logptrel, -4.7, 0.7]
+         - [part_logerel, -4.7, 0.7]
+         - [part_deltaR, 0.2, 4.0]
+         - [part_charge, null]
+         - [part_isChargedHadron, null]
+         - [part_isNeutralHadron, null]
+         - [part_isPhoton, null]
+         - [part_isElectron, null]
+         - [part_isMuon, null]
+         - [part_d0, null]
+         - [part_d0err, 0, 1, 0, 1]
+         - [part_dz, null]
+         - [part_dzerr, 0, 1, 0, 1]
+         - [part_deta, null]
+         - [part_dphi, null]
+   pf_vectors:
+      length: 128
+      pad_mode: wrap
+      vars: 
+         - [part_px, null]
+         - [part_py, null]
+         - [part_pz, null]
+         - [part_energy, null]
+   pf_mask:
+      length: 128
+      pad_mode: constant
+      vars: 
+         - [part_mask, null]
+
+
+
+
+observers: 
+    # - gen_jet_p4s
+    # - gen_jet_tau_decaymode
+    # - gen_jet_tau_p4s
+   - jet_pt
+   - jet_eta
+   - jet_phi
+   - jet_energy
+
+variables:
+  #  - part_charge
+  #  - part_isChargedHadron
+  #  - part_isNeutralHadron
+  #  - part_isPhoton
+  #  - part_isElectron
+  #  - part_isMuon
+  #  - part_d0val
+  #  - part_d0err
+  #  - part_dzval
+  #  - part_dzerr
+
+    # - reco_cand_p4s
+    # - reco_cand_charge
+    # - reco_cand_pdg
+    # - reco_jet_p4s
+    # - reco_cand_dz
+    # - reco_cand_dz_err
+    # - reco_cand_dxy
+    # - reco_cand_dxy_err
+   - part_px
+   - part_py
+   - part_pz
+   - part_energy
+   - part_deta
+   - part_dphi
+   # - jet_pt
+   # - jet_eta
+   # - jet_phi
+   # - jet_energy
+   # - jet_nparticles
+   # - jet_sdmass
+   # - jet_tau1
+   # - jet_tau2
+   # - jet_tau3
+   # - jet_tau4
+  
+detector_consts :
+  mevGev: 1000  
+  lum: 140 # Luminosity @ LHC Run-2 (fb-1)
+
+# cortes notas
+cuts:   
+  #Cortes con respecto a la nota.        
+  #Corte:           #Valor:           #Comentarios:
+  # njet30: [-.inf, .inf]             #VBF FILTER: JETS >= 2  Falta el que esto se cumple con P_t > 30
+
+
+scale_variable:
+  # njet30: 1

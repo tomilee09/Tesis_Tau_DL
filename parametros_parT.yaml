@@ -1,0 +1,193 @@
+# dataset: https://zenodo.org/records/6619768
+# /Users/tomilee09/Desktop/tesis/data
+HToBB:
+  HToBB_120: parT_val/HToBB_120.root
+  # HToBB_121: parT_val/HToBB_121.root
+  # HToBB_122: parT_val/HToBB_122.root
+  # HToBB_123: parT_val/HToBB_123.root
+  # HToBB_124: parT_val/HToBB_124.root
+
+HToCC:
+  HToCC_120: parT_val/HToCC_120.root
+#   # HToCC_121: parT_val/HToCC_121.root
+#   # HToCC_122: parT_val/HToCC_122.root
+#   # HToCC_123: parT_val/HToCC_123.root
+#   # HToCC_124: parT_val/HToCC_124.root
+
+HToGG:
+  HToGG_120: parT_val/HToGG_120.root
+#   # HToGG_121: parT_val/HToGG_121.root
+#   # HToGG_122: parT_val/HToGG_122.root
+#   # HToGG_123: parT_val/HToGG_123.root
+#   # HToGG_124: parT_val/HToGG_124.root
+
+HToWW2Q1L:
+  HToWW2Q1L_120: parT_val/HToWW2Q1L_120.root
+#   # HToWW2Q1L_121: parT_val/HToWW2Q1L_121.root
+#   # HToWW2Q1L_122: parT_val/HToWW2Q1L_122.root
+#   # HToWW2Q1L_123: parT_val/HToWW2Q1L_123.root
+#   # HToWW2Q1L_124: parT_val/HToWW2Q1L_124.root
+
+HToWW4Q:
+  HToWW4Q_120: parT_val/HToWW4Q_120.root
+#   # HToWW4Q_121: parT_val/HToWW4Q_121.root
+#   # HToWW4Q_122: parT_val/HToWW4Q_122.root
+#   # HToWW4Q_123: parT_val/HToWW4Q_123.root
+#   # HToWW4Q_124: parT_val/HToWW4Q_124.root
+
+TTBar:
+  TTBar_120: parT_val/TTBar_120.root
+#   # TTBar_121: parT_val/TTBar_121.root
+#   # TTBar_122: parT_val/TTBar_122.root
+#   # TTBar_123: parT_val/TTBar_123.root
+#   # TTBar_124: parT_val/TTBar_124.root
+
+TTBarLep:
+  TTBarLep_120: parT_val/TTBarLep_120.root
+#   # TTBarLep_121: parT_val/TTBarLep_121.root
+#   # TTBarLep_122: parT_val/TTBarLep_122.root
+#   # TTBarLep_123: parT_val/TTBarLep_123.root
+#   # TTBarLep_124: parT_val/TTBarLep_124.root
+
+WtoQQ:
+  WtoQQ_120: parT_val/WtoQQ_120.root
+#   # WtoQQ_121: parT_val/WtoQQ_121.root
+#   # WtoQQ_122: parT_val/WtoQQ_122.root
+#   # WtoQQ_123: parT_val/WtoQQ_123.root
+#   # WtoQQ_124: parT_val/WtoQQ_124.root
+
+ZJetsToNuNu:
+  ZJetsToNuNu_120: parT_val/ZJetsToNuNu_120.root
+#   # ZJetsToNuNu_121: parT_val/ZJetsToNuNu_121.root
+#   # ZJetsToNuNu_122: parT_val/ZJetsToNuNu_122.root
+#   # ZJetsToNuNu_123: parT_val/ZJetsToNuNu_123.root
+#   # ZJetsToNuNu_124: parT_val/ZJetsToNuNu_124.root
+
+ZtoQQ:
+  ZtoQQ_120: parT_val/ZtoQQ_120.root
+#   # ZtoQQ_121: parT_val/ZtoQQ_121.root
+#   # ZtoQQ_122: parT_val/ZtoQQ_122.root
+#   # ZtoQQ_123: parT_val/ZtoQQ_123.root
+#   # ZtoQQ_124: parT_val/ZtoQQ_124.root
+
+
+new_variables:
+  ### [format] name: formula
+  ### can use functions from `math`, `np` (numpy), and `awkward` in the expression
+  part_mask: ak.ones_like(part_energy)
+  part_pt: np.hypot(part_px, part_py)
+  part_pt_log: np.log(part_pt)
+  part_e_log: np.log(part_energy)
+  part_logptrel: np.log(part_pt/jet_pt)
+  part_logerel: np.log(part_energy/jet_energy)
+  part_deltaR: np.hypot(part_deta, part_dphi)
+  part_d0: np.tanh(part_d0val)
+  part_dz: np.tanh(part_dzval)
+
+
+particles:       
+   pf_points:
+      length: 128
+      pad_mode: wrap
+      vars: 
+         - [part_deta, null]
+         - [part_dphi, null]
+   pf_features:
+      length: 128
+      pad_mode: wrap
+      vars: 
+      ### [format 1]: var_name (no transformation)
+      ### [format 2]: [var_name, 
+      ###              subtract_by(optional, default=None, no transf. if preprocess.method=manual, auto transf. if preprocess.method=auto), 
+      ###              multiply_by(optional, default=1), 
+      ###              clip_min(optional, default=-5), 
+      ###              clip_max(optional, default=5), 
+      ###              pad_value(optional, default=0)]
+         - [part_pt_log, 1.7, 0.7]
+         - [part_e_log, 2.0, 0.7]
+         - [part_logptrel, -4.7, 0.7]
+         - [part_logerel, -4.7, 0.7]
+         - [part_deltaR, 0.2, 4.0]
+         - [part_charge, null]
+         - [part_isChargedHadron, null]
+         - [part_isNeutralHadron, null]
+         - [part_isPhoton, null]
+         - [part_isElectron, null]
+         - [part_isMuon, null]
+         - [part_d0, null]
+         - [part_d0err, 0, 1, 0, 1]
+         - [part_dz, null]
+         - [part_dzerr, 0, 1, 0, 1]
+         - [part_deta, null]
+         - [part_dphi, null]
+   pf_vectors:
+      length: 128
+      pad_mode: wrap
+      vars: 
+         - [part_px, null]
+         - [part_py, null]
+         - [part_pz, null]
+         - [part_energy, null]
+   pf_mask:
+      length: 128
+      pad_mode: constant
+      vars: 
+         - [part_mask, null]
+
+
+
+
+observers: 
+   - jet_pt
+   - jet_eta
+   - jet_phi
+   - jet_energy
+   - jet_nparticles
+   - jet_sdmass
+   - jet_tau1
+   - jet_tau2
+   - jet_tau3
+   - jet_tau4
+
+variables:
+  #  - part_charge
+  #  - part_isChargedHadron
+  #  - part_isNeutralHadron
+  #  - part_isPhoton
+  #  - part_isElectron
+  #  - part_isMuon
+  #  - part_d0val
+  #  - part_d0err
+  #  - part_dzval
+  #  - part_dzerr
+
+   - part_px
+   - part_py
+   - part_pz
+   - part_energy
+   - part_deta
+   - part_dphi
+   # - jet_pt
+   # - jet_eta
+   # - jet_phi
+   # - jet_energy
+   # - jet_nparticles
+   # - jet_sdmass
+   # - jet_tau1
+   # - jet_tau2
+   # - jet_tau3
+   # - jet_tau4
+  
+detector_consts :
+  mevGev: 1000  
+  lum: 140 # Luminosity @ LHC Run-2 (fb-1)
+
+# cortes notas
+cuts:   
+  #Cortes con respecto a la nota.        
+  #Corte:           #Valor:           #Comentarios:
+  # njet30: [-.inf, .inf]             #VBF FILTER: JETS >= 2  Falta el que esto se cumple con P_t > 30
+
+
+scale_variable:
+  # njet30: 1
