@@ -1,0 +1,5 @@
+- hacer plots bien
+- hacer plots future bien
+- leer sobre taus
+- correr código en GPU
+- ordenar el código

@@ -1,0 +1,4 @@
+*.pt
+__pycache__
+data_intro_future
+resultados_parT

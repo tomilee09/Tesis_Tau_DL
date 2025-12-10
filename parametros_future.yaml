@@ -113,6 +113,7 @@ variables:
    - part_energy
    - part_deta
    - part_dphi
+   - tau_decaymode
    # - jet_pt
    # - jet_eta
    # - jet_phi

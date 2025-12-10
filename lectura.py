@@ -26,115 +26,7 @@ def scale_df(df, scale):
         df[variable] = df[variable]*scale[variable]
     return df
 
-# # crea una lista con todos los datasets introducidos en datasets
-# def read_datasets(lista_nombres, variables, scale, path):
-#     df_all = pd.DataFrame()
-#     df_all_decaimiento = pd.DataFrame()
-    
-#     for nombre_decaimiento in tqdm(lista_nombres):
 
-#         # se leen los df's introducidos en datasets
-#         for nombre_decaimiento_especifico in tqdm(nombre_decaimiento): 
-#             datos = read_root_file(path, nombre_decaimiento_especifico, "tree;1")
-#             df_data = datos.arrays(variables, library="pd")
-#             # df_data = scale_df(df_data, scale)
-
-#             # guardo el nombre del dataset 
-#             nombre = nombre_decaimiento_especifico.split('/', 1)[1] # elimino lo de despues del punto
-#             nombre = nombre.split('.', 1)[0] # elimino lo de antes del punto
-#             df_data.columns.name = nombre # le doy el nombre al dataframe
-#             print(nombre)
-
-#             # añado llaves para diferenciar los dataframes
-#             df_data["df_name"] = nombre
-#             df_all_decaimiento = pd.concat([df_all_decaimiento, df_data], axis=0)
-        
-#         nombre = nombre.split('_', 1)[0] # elimino lo de antes del punto
-#         df_data["origin"] = nombre #[:,-9:]
-
-#         # se guarda el df en la lista
-#         # df_all_VBF = pd.concat([df_all_VBF, df_data], axis=0)
-#         df_all = pd.concat([df_all, df_data], axis=0)
-        
-#         df_all_decaimiento = pd.DataFrame()
-    
-#     # df_all = pd.concat([df_all_VBF, df_all_ggF], axis=0)
-#     df_all.set_index(['origin', 'df_name'], inplace=True)
-#     return df_all
-
-# crea una lista con todos los datasets introducidos en datasets
-# def read_datasets(lista_nombres, variables, scale, path):
-#     df_all = pd.DataFrame()
-#     df_list = []
-    
-#     for nombre_decaimiento in tqdm(lista_nombres):
-#         print(nombre_decaimiento)
-
-#         # se leen los df's introducidos en datasets
-#         for nombre_decaimiento_especifico in tqdm(nombre_decaimiento): 
-#             datos = read_root_file(path, nombre_decaimiento_especifico, "tree;1")
-#             df_data = datos.arrays(variables, library="pd")
-#             # df_data = scale_df(df_data, scale)
-
-#             # guardo el nombre del dataset 
-#             nombre = nombre_decaimiento_especifico.split('/', 1)[1] # elimino lo de despues del punto
-#             nombre = nombre.split('.', 1)[0] # elimino lo de antes del punto
-#             df_data.columns.name = nombre # le doy el nombre al dataframe
-#             print(nombre)
-
-#             # añado llaves para diferenciar los dataframes
-#             df_data["df_name"] = nombre
-#             # df_all_decaimiento = pd.concat([df_all_decaimiento, df_data], axis=0)
-        
-#         nombre = nombre.split('_', 1)[0] # elimino lo de antes del punto
-#         df_data["origin"] = nombre #[:,-9:]
-
-#         # se guarda el df en la lista
-#         df_list.append(df_data)
-    
-#     # Se concatenan todas las listas
-#     df_all = pd.concat(df_list, axis=0)
-#     df_all.reset_index(drop=True, inplace=True)
-    
-#     return df_all
-
-
-# def read_datasets(lista_nombres, variables, scale, path):
-#     """
-#     Lee varios archivos ROOT y concatena los Awkward Arrays resultantes.
-    
-#     Parámetros:
-#       - lista_nombres: lista (o lista de listas) con los nombres (rutas relativas dentro de ROOT)
-#       - variables: lista de variables a leer (branch names)
-#       - scale: (opcional) escalas, no se usa en este ejemplo
-#       - path: ruta base donde se encuentran los archivos ROOT
-      
-#     Devuelve:
-#       - Un Awkward Array concatenado con los datos
-#     """
-#     arrays_list = []
-#     # Para cada dataset en la lista
-#     for nombre_decaimiento in tqdm(lista_nombres, desc="Dataset groups"):
-#         # En cada grupo se procesan múltiples archivos
-#         for nombre_decaimiento_especifico in tqdm(nombre_decaimiento, desc="Individual dataset"):
-#             # Se abre el archivo ROOT y se leen las variables usando Awkward
-#             datos = uproot.open(f"{path}/{nombre_decaimiento_especifico}")["tree;1"]
-#             # Usamos library="ak" para obtener un Awkward Array
-#             ak_array = datos.arrays(variables, library="ak")
-            
-#             # Añadimos campos para identificar el dataset (opcional)
-#             # Por ejemplo, se agrega un campo "df_name" y "origin"
-#             # Se utiliza ak.with_field para incorporar nuevos campos
-#             dataset_name = nombre_decaimiento_especifico.split('/')[-1].split('.')[0]
-#             ak_array = ak.with_field(ak_array, dataset_name, "df_name")
-#             origin = dataset_name.split('_')[0]
-#             ak_array = ak.with_field(ak_array, origin, "origin")
-            
-#             arrays_list.append(ak_array)
-    
-#     # Concatenamos todos los Awkward Arrays a lo largo de la dimensión de eventos
-#     ak_all = ak.concatenate(arrays_list, axis=0)
-#     return ak_all
 
 def read_datasets(lista_nombres, variables, scale, path):
     """
@@ -174,95 +66,7 @@ def read_datasets(lista_nombres, variables, scale, path):
     ak_all = ak.concatenate(arrays_list, axis=0)
     return ak_all
 
-# def read_datasets_parquet(lista_nombres, variables, scale, path):
-#     """
-#     Lee varios archivos PARQUET y concatena los Awkward Arrays resultantes.
-
-#     Parámetros:
-#       - lista_nombres: puede ser lista de:
-#           * strings (ruta de archivo)
-#           * listas/tuplas/sets de strings
-#           * dict o dict_values (p.ej. lo que viene de YAML .values())
-#         También se acepta lista de listas para agrupar.
-#       - variables: lista de columnas a leer (si alguna no existe, se omite con aviso)
-#       - scale: (compat) no usado
-#       - path: ruta base donde se encuentran los .parquet
-
-#     Devuelve:
-#       - Awkward Array concatenado
-#     """
-#     import os
-#     from tqdm import tqdm
-#     import pyarrow.parquet as pq
-#     import awkward as ak
-
-#     # --- Normalizador: convierte lista_nombres en List[List[str]] ---
-#     def _coerce_groups(obj):
-#         grupos = []
-#         for g in obj:
-#             # dict -> valores
-#             if isinstance(g, dict):
-#                 items = list(g.values())
-#             # dict_values / otros iterables que no sean str
-#             elif hasattr(g, "__iter__") and not isinstance(g, (str, bytes, os.PathLike)):
-#                 items = list(g)  # list, tuple, set, dict_values, generator, etc.
-#             else:
-#                 # string suelto
-#                 items = [g]
-#             # filtra y fuerza a str
-#             items = [str(x) for x in items if x is not None]
-#             grupos.append(items)
-#         return grupos
-
-#     # Si te pasan una lista plana de strings, _coerce_groups ya lo maneja bien.
-#     grupos = _coerce_groups(lista_nombres)
-
-#     arrays_list = []
-#     for grupo in tqdm(grupos, desc="Dataset groups"):
-#         for nombre_archivo in tqdm(grupo, desc="Individual dataset"):
-#             ruta = os.path.join(path, nombre_archivo)
-
-#             # Leer schema para validar columnas
-#             try:
-#                 schema = pq.read_schema(ruta)
-#                 disponibles = set(schema.names)
-#             except Exception as e:
-#                 print(f"⚠️ No se pudo leer el schema de {ruta}: {e}")
-#                 continue
-
-#             if not variables:
-#                 columnas_a_leer = None
-#             else:
-#                 columnas_a_leer = [v for v in variables if v in disponibles]
-#                 faltantes = [v for v in variables if v not in disponibles]
-#                 if faltantes:
-#                     print(f"⚠️ En {nombre_archivo} faltan columnas: {faltantes} (se omiten)")
-
-#             # Leer datos
-#             try:
-#                 table = pq.read_table(ruta, columns=columnas_a_leer)
-#             except Exception as e:
-#                 print(f"⚠️ Error leyendo {ruta}: {e}")
-#                 continue
-
-#             # Arrow -> Awkward
-#             ak_array = ak.from_arrow(table)
-
-#             # Campos auxiliares
-#             dataset_name = os.path.basename(nombre_archivo).split('.')[0]
-#             ak_array = ak.with_field(ak_array, dataset_name, "df_name")
-#             origin = dataset_name.split('_')[0]
-#             ak_array = ak.with_field(ak_array, origin, "origin")
-
-#             arrays_list.append(ak_array)
-
-#     if len(arrays_list) == 0:
-#         print("⚠️ No se agregaron datasets válidos desde los .parquet.")
-#         return ak.Array([])
-
-#     ak_all = ak.concatenate(arrays_list, axis=0)
-#     return ak_all
-
+######## FUTURE DATASET ##########
 
 import os
 from typing import List, Iterable
@@ -273,232 +77,416 @@ import pyarrow.parquet as pq
 from tqdm import tqdm
 import math
 
-# # Reutiliza tu helper para Δφ
-# def _delta_phi(a, b):
-#     return (a - b + math.pi) % (2*math.pi) - math.pi
-
-def _safe_as_array(x):
-    """Convierte una columna Arrow a Awkward, tolerando struct / fixed_size_list."""
-    if isinstance(x, pa.ChunkedArray):
-        arr = x.combine_chunks()
-    else:
-        arr = x
-    return ak.from_arrow(arr)
-
-# def _unpack_p4(p4):
-#     """
-#     p4: ak.Array con forma [..., 4] o struct con campos (px,py,pz,E) / (E,px,py,pz).
-#     Devuelve px, py, pz, E (ak.Arrays) con mismas dimensiones iniciales.
-#     """
-#     # Caso struct
-#     if ak.type(p4).type == "struct":
-#         fields = set(ak.fields(p4))
-#         # Soporta (px,py,pz,E) o (E,px,py,pz)
-#         if {"px","py","pz","E"}.issubset(fields):
-#             px = p4["px"]; py = p4["py"]; pz = p4["pz"]; E = p4["E"]
-#         elif {"E","px","py","pz"}.issubset(fields):
-#             px = p4["px"]; py = p4["py"]; pz = p4["pz"]; E = p4["E"]
-#         else:
-#             raise ValueError(f"Struct p4 con campos inesperados: {ak.fields(p4)}")
+# def _safe_as_array(x):
+#     """Convierte una columna Arrow a Awkward, tolerando struct / fixed_size_list."""
+#     if isinstance(x, pa.ChunkedArray):
+#         arr = x.combine_chunks()
 #     else:
-#         # Caso lista/fixed_size_list [..., 4]
-#         if ak.num(p4, axis=-1) != 4:
-#             raise ValueError("Se esperaba longitud 4 en el último eje del p4.")
-#         # Asumimos orden (px, py, pz, E) por defecto
-#         px, py, pz, E = p4[..., 0], p4[..., 1], p4[..., 2], p4[..., 3]
-#     return px, py, pz, E
-
-# def _eta_from_p(px, py, pz, eps=1e-9):
-#     # pseudorapidez: 0.5 * ln((p + pz)/(p - pz)), con p = sqrt(px^2+py^2+pz^2)
-#     p = np.sqrt(ak.to_numpy(px)**2 + ak.to_numpy(py)**2 + ak.to_numpy(pz)**2 + eps)
-#     num = np.clip(p + ak.to_numpy(pz), eps, None)
-#     den = np.clip(p - ak.to_numpy(pz), eps, None)
-#     eta = 0.5 * np.log(num / den)
-#     return ak.Array(eta)
-
-# def _phi_from_p(px, py):
-#     return ak.Array(np.arctan2(ak.to_numpy(py), ak.to_numpy(px)))
-
-import numpy as np
-import awkward as ak
-import math
-
-def _delta_phi(a, b):
-    return (a - b + math.pi) % (2*math.pi) - math.pi
-
-def _phi_from_p(px, py):
-    return ak.Array(np.arctan2(ak.to_numpy(py), ak.to_numpy(px)))
-
-def _eta_from_p(px, py, pz, eps=1e-9):
-    p = np.sqrt(ak.to_numpy(px)**2 + ak.to_numpy(py)**2 + ak.to_numpy(pz)**2 + eps)
-    num = np.clip(p + ak.to_numpy(pz), eps, None)
-    den = np.clip(p - ak.to_numpy(pz), eps, None)
-    eta = 0.5 * np.log(num / den)
-    return ak.Array(eta)
-
-def _pt_from_p(px, py):
-    return ak.Array(np.sqrt(ak.to_numpy(px)**2 + ak.to_numpy(py)**2))
-
-# def _cart_from_ptetaphi(pt, eta, phi):
-#     px = ak.Array(ak.to_numpy(pt) * np.cos(ak.to_numpy(phi)))
-#     py = ak.Array(ak.to_numpy(pt) * np.sin(ak.to_numpy(phi)))
-#     pz = ak.Array(ak.to_numpy(pt) * np.sinh(ak.to_numpy(eta)))
-#     return px, py, pz
+#         arr = x
+#     return ak.from_arrow(arr)
 
 def _cart_from_ptetaphi(pt, eta, phi):
-    px = ak.Array(ak.to_numpy(pt) * np.cos(ak.to_numpy(phi)))
-    py = ak.Array(ak.to_numpy(pt) * np.sin(ak.to_numpy(phi)))
-    pz = ak.Array(ak.to_numpy(pt) * np.sinh(ak.to_numpy(eta)))
+    # Funciona con ragged
+    px = pt * np.cos(phi)
+    py = pt * np.sin(phi)
+    pz = pt * np.sinh(eta)
     return px, py, pz
 
-# def _unpack_p4(p4):
-#     """
-#     Devuelve (px, py, pz, E) a partir de:
-#       - Record/struct con campos: (px,py,pz,E) o (x,y,z,t)
-#       - Record con (pt,eta,phi,m) -> convierte a cartesiano y calcula E = sqrt(p^2 + m^2)
-#       - Record con (pt,eta,phi,E) -> convierte a cartesiano, deja E
-#       - Lista/fixed_size_list de longitud 4 (asumimos orden [px,py,pz,E])
-#     """
-#     fields = set(ak.fields(p4))
+# def _eta_from_p(px, py, pz, eps=1e-9):
+#     p   = np.sqrt(px*px + py*py + pz*pz + eps)
+#     num = p + pz
+#     den = p - pz
+#     num = ak.where(num < eps, eps, num)
+#     den = ak.where(den < eps, eps, den)
+#     return 0.5 * np.log(num / den)
 
-#     if fields:
-#         # Casos cartesianos explícitos
-#         if {"px","py","pz","E"}.issubset(fields):
-#             return p4["px"], p4["py"], p4["pz"], p4["E"]
-#         if {"x","y","z","t"}.issubset(fields):
-#             return p4["x"], p4["y"], p4["z"], p4["t"]
+def _eta_from_p(px, py, pz, eps=1e-9):
+    """
+    Calcula eta = 0.5 * ln((|p| + pz) / (|p| - pz)) usando solo ufuncs compatibles
+    con Awkward, sin convertir a NumPy denso (evita OOM).
+    """
+    # |p| = sqrt(px^2 + py^2 + pz^2 + eps)
+    p = np.sqrt(px*px + py*py + pz*pz + eps)
 
-#         # Casos (pt, eta, phi, m/E)
-#         if {"pt","eta","phi"}.issubset(fields):
-#             pt  = p4["pt"]
-#             eta = p4["eta"]
-#             phi = p4["phi"]
-#             px, py, pz = _cart_from_ptetaphi(pt, eta, phi)
+    num = p + pz
+    den = p - pz
+    # clamp inferior con ak.where (sin densificar)
+    num = ak.where(num < eps, eps, num)
+    den = ak.where(den < eps, eps, den)
 
-#             if "E" in fields:
-#                 E = p4["E"]
-#             elif "m" in fields or "mass" in fields:
-#                 m = p4["m"] if "m" in fields else p4["mass"]
-#                 p2 = ak.Array(ak.to_numpy(px)**2 + ak.to_numpy(py)**2 + ak.to_numpy(pz)**2)
-#                 E = ak.Array(np.sqrt(np.maximum(ak.to_numpy(m)**2 + ak.to_numpy(p2), 0.0)))
-#             else:
-#                 # Si no hay E ni m, asumimos masa ~ 0 (ultrarelativista): E ~ |p|
-#                 p = ak.Array(np.sqrt(ak.to_numpy(px)**2 + ak.to_numpy(py)**2 + ak.to_numpy(pz)**2))
-#                 E = p
-#             return px, py, pz, E
+    return 0.5 * np.log(num / den)
 
-#         raise ValueError(f"Struct p4 con campos no reconocidos: {fields}")
+def _phi_from_p(px, py):
+    return np.arctan2(py, px)
 
-#     # Lista/fixed_size_list: esperamos longitud 4 al final
-#     if ak.num(p4, axis=-1) != 4:
-#         raise ValueError("Se esperaba p4 con longitud 4 en el último eje (p.ej. [px,py,pz,E]).")
-#     px = p4[..., 0]
-#     py = p4[..., 1]
-#     pz = p4[..., 2]
-#     E  = p4[..., 3]
-#     return px, py, pz, E
+def _delta_phi(a, b):
+    return (a - b + np.pi) % (2*np.pi) - np.pi
+
 
 def _unpack_p4(p4):
     """
     Devuelve (px, py, pz, E) a partir de:
       - Record/struct con campos (varios alias soportados)
       - Lista/fixed_size_list de longitud 4 (asumimos [px,py,pz,E])
-    Alias soportados:
-      * px: {'px','x'}
-      * py: {'py','y'}
-      * pz: {'pz','z'}
-      * E : {'E','e','energy','t','time','tau'}
-      * sistema (pt,eta,phi,m|E)
+      - También (pt, eta, phi, m|E)
+    No convierte a NumPy para evitar OOM.
     """
-    # ¿Tiene campos?
     fields = ak.fields(p4)
     if fields:
-        # case-insensitive
         fset = {f.lower() for f in fields}
-        # helpers para mapear alias -> nombre real
         def pick(names):
-            # devuelve el primer nombre presente (respetando mayúsculas del record original)
             for n in names:
                 for f in fields:
                     if f.lower() == n:
                         return f
             return None
 
-        # Alias cartesianos
+        # alias cartesianos
         px_f = pick(["px","x"])
         py_f = pick(["py","y"])
         pz_f = pick(["pz","z"])
-        e_f  = pick(["e","energy","E".lower(),"t","time","tau"])  # incluye 'tau' como alias de energía/tiempo
+        e_f  = pick(["e","energy","E".lower(),"t","time","tau"])
 
-        # Si tenemos px,py,pz y E/t/energy/tau → directo
         if px_f and py_f and pz_f and e_f:
             return p4[px_f], p4[py_f], p4[pz_f], p4[e_f]
 
-        # Sistema (pt,eta,phi, m|E)
+        # sistema (pt,eta,phi,m|E)
         pt_f  = pick(["pt"])
         eta_f = pick(["eta"])
         phi_f = pick(["phi"])
         m_f   = pick(["m","mass"])
-        e2_f  = pick(["e","energy","E".lower(),"t","time","tau"])  # por si viene E en este sistema
+        e2_f  = pick(["e","energy","E".lower(),"t","time","tau"])
 
         if pt_f and eta_f and phi_f:
             px, py, pz = _cart_from_ptetaphi(p4[pt_f], p4[eta_f], p4[phi_f])
             if e2_f:
                 E = p4[e2_f]
             elif m_f:
-                p2 = ak.Array(ak.to_numpy(px)**2 + ak.to_numpy(py)**2 + ak.to_numpy(pz)**2)
-                E  = ak.Array(np.sqrt(np.maximum(ak.to_numpy(p4[m_f])**2 + ak.to_numpy(p2), 0.0)))
+                # p^2 directo en Awkward
+                p2 = px*px + py*py + pz*pz
+                # E = sqrt(m^2 + p^2), sin to_numpy
+                E  = np.sqrt(ak.maximum(p4[m_f]*p4[m_f] + p2, 0.0))
             else:
                 # ultrarrelativista si no hay E ni m
-                E = ak.Array(np.sqrt(ak.to_numpy(px)**2 + ak.to_numpy(py)**2 + ak.to_numpy(pz)**2))
+                E = np.sqrt(px*px + py*py + pz*pz)
             return px, py, pz, E
 
-        # Si llegamos aquí, es un struct pero con campos no previstos
         raise ValueError(f"Struct p4 con campos no reconocidos: {set(fields)}")
 
-    # Si no tiene campos, asumimos lista/fixed_size_list con 4 componentes
+    # lista/fixed_size_list: esperamos longitud 4 al final
     if ak.num(p4, axis=-1) != 4:
-        raise ValueError("Se esperaba p4 con longitud 4 en el último eje (p.ej. [px,py,pz,E]).")
+        raise ValueError("Se esperaba p4 con longitud 4 (…,[px,py,pz,E]).")
     px = p4[..., 0]
     py = p4[..., 1]
     pz = p4[..., 2]
     E  = p4[..., 3]
     return px, py, pz, E
 
+# ---- Decay-mode mapping (Fuτure dataset) ----
+DM_MAPPING = {
+    0: 'OneProng0PiZero',
+    1: 'OneProng1PiZero',
+    2: 'OneProng2PiZero',
+    3: 'OneProng3PiZero',
+    4: 'OneProngNPiZero',
+    5: 'TwoProng0PiZero',
+    6: 'TwoProng1PiZero',
+    7: 'TwoProng2PiZero',
+    8: 'TwoProng3PiZero',
+    9: 'TwoProngNPiZero',
+    10: 'ThreeProng0PiZero',
+    11: 'ThreeProng1PiZero',
+    12: 'ThreeProng2PiZero',
+    13: 'ThreeProng3PiZero',
+    14: 'ThreeProngNPiZero',
+    15: 'RareDecayMode',
+}
+
+DM_CANDIDATES = [
+    "gen_jet_tau_decaymode",  # nombre estándar en Fuτure
+    "gen_jet_tau_dm",
+    "tau_decaymode",
+    "gen_tau_decaymode",
+]
+
+
+
+# --- helpers nuevos ligeros ---
+
+def _strings_to_int_safe(arr):
+    """
+    Intenta castear strings numéricos a int64 sin densificar.
+    Si falla, retorna arr tal cual.
+    """
+    try:
+        return ak.values_astype(arr, np.int64)
+    except Exception:
+        try:
+            # fallback: si realmente son strings numéricas simples
+            flat = ak.ravel(arr)
+            # mapea elemento a elemento sin materializar ragged entero
+            conv = [int(x) if isinstance(x, (str, bytes)) and x not in ("", None) else -9999 for x in ak.to_list(flat)]
+            conv = ak.unflatten(conv, ak.num(arr, axis=-1))
+            return ak.values_astype(conv, np.int64)
+        except Exception:
+            print("[WARN] No pude castear a int; dejo la columna como está.")
+            return arr
+
+def _get_arrow_as_ak(table, colname):
+    """lee columna Arrow -> Awkward, tolerando ChunkedArray"""
+    import pyarrow as pa
+    col = table[colname]
+    if isinstance(col, pa.ChunkedArray):
+        col = col.combine_chunks()
+    return ak.from_arrow(col)
+
+# def read_datasets_parquet_semantic(
+#     lista_nombres: Iterable[Iterable[str]],
+#     variables: List[str],
+#     path: str
+# ):
+#     """
+#     Lector .parquet -> Awkward (estilo JetClass) con cálculo on-demand.
+
+#     Reconoce y/o deriva bajo demanda (según 'variables'):
+#       - part_px, part_py, part_pz, part_energy  (desde reco_cand_p4s)
+#       - part_deta, part_dphi                    (usa reco_jet_p4s si existe, si no eje=∑constituyentes)
+#       - tau_decaymode (int) y tau_decaymode_str (mapeo DM_MAPPING)
+#       - passthrough: reco_cand_charge, reco_cand_pdg, reco_cand_dxy/dz y errores
+#       - jets/taus p4 desempaquetados:
+#           * reco_jet_p4s  -> jet_px/py/pz/E
+#           * gen_jet_p4s   -> gen_jet_px/py/pz/E
+#           * gen_jet_tau_p4s -> gen_tau_px/py/pz/E
+#     Además agrega df_name y origin por archivo.
+#     """
+#     arrays_list = []
+#     want = set(variables or [])
+
+#     # alias: permite pedir con nombres "JetClass" o "Future"
+#     alias_map = {
+#         # candidates (por partícula)
+#         "part_charge": ["reco_cand_charge", "part_charge"],
+#         "part_pdg":    ["reco_cand_pdg",    "part_pdg"],
+#         "part_dxy":    ["reco_cand_dxy",    "part_dxy"],
+#         "part_dz":     ["reco_cand_dz",     "part_dz"],
+#         "part_dxy_err":["reco_cand_dxy_err","part_dxy_err"],
+#         "part_dz_err": ["reco_cand_dz_err", "part_dz_err"],
+#         # decay mode por jet
+#         "tau_decaymode":      ["gen_jet_tau_decaymode","gen_jet_tau_dm","tau_decaymode","gen_tau_decaymode"],
+#         "tau_decaymode_str":  ["tau_decaymode_str"],  # derivado
+#         # vectores jets/taus (salida desempaquetada)
+#         "jet_p4":       ["reco_jet_p4s"],       # salida: jet_px/py/pz/E
+#         "gen_jet_p4":   ["gen_jet_p4s"],        # salida: gen_jet_px/py/pz/E
+#         "gen_tau_p4":   ["gen_jet_tau_p4s"],    # salida: gen_tau_px/py/pz/E
+#     }
+
+#     # Normaliza a listas por si vienen dict_values
+#     grupos = [list(g) for g in lista_nombres]
+
+#     for grupo in tqdm(grupos, desc="Dataset groups"):
+#         for nombre_archivo in tqdm(grupo, desc="Individual dataset"):
+#             ruta = os.path.join(path, nombre_archivo)
+#             try:
+#                 table = pq.read_table(ruta)
+#             except Exception as e:
+#                 print(f"[WARN] No se pudo leer {ruta}: {e}")
+#                 continue
+
+#             cols = set(table.column_names)
+#             out  = {}
+
+#             # ---------- Constituents p4 -> part_* ----------
+#             need_part_kin = any(k in want for k in ("part_px","part_py","part_pz","part_energy","part_deta","part_dphi"))
+#             if need_part_kin:
+#                 if "reco_cand_p4s" not in cols:
+#                     raise KeyError(f"{ruta} no tiene 'reco_cand_p4s' y pediste part_*.")
+#                 cand_p4 = _get_arrow_as_ak(table, "reco_cand_p4s")
+#                 px, py, pz, E = _unpack_p4(cand_p4)
+#                 if "part_px"      in want: out["part_px"] = px
+#                 if "part_py"      in want: out["part_py"] = py
+#                 if "part_pz"      in want: out["part_pz"] = pz
+#                 if "part_energy"  in want: out["part_energy"] = E
+
+#                 # --- dη y dφ ---
+#                 if ("part_deta" in want) or ("part_dphi" in want):
+#                     # eje del jet: reco_jet_p4s si existe y lo pides, si no, ∑constituyentes
+#                     if "reco_jet_p4s" in cols:
+#                         jpx, jpy, jpz, _ = _unpack_p4(_get_arrow_as_ak(table, "reco_jet_p4s"))
+#                         if ak.num(jpx, axis=-1) == 1:
+#                             jpx, jpy, jpz = jpx[...,0], jpy[...,0], jpz[...,0]
+#                     else:
+#                         jpx = ak.sum(px, axis=-1)
+#                         jpy = ak.sum(py, axis=-1)
+#                         jpz = ak.sum(pz, axis=-1)
+
+#                     peta = _eta_from_p(px, py, pz)
+#                     pphi = _phi_from_p(px, py)
+#                     jeta = _eta_from_p(jpx, jpy, jpz)
+#                     jphi = _phi_from_p(jpx, jpy)
+
+#                     jeta_b, peta_b = ak.broadcast_arrays(jeta, peta)
+#                     jphi_b, pphi_b = ak.broadcast_arrays(jphi, pphi)
+
+#                     if "part_deta" in want:
+#                         out["part_deta"] = peta_b - jeta_b
+#                     if "part_dphi" in want:
+#                         out["part_dphi"] = _delta_phi(pphi_b, jphi_b)
+
+#             # ---------- Passthrough / alias de candidates ----------
+#             for logical, candidates in alias_map.items():
+#                 if logical.startswith("part_"):  # solo los de candidates
+#                     if logical in want or any(c in want for c in candidates):
+#                         src = next((c for c in candidates if c in cols), None)
+#                         if src is not None:
+#                             arr = _get_arrow_as_ak(table, src)
+#                             # pdg podría venir string → intenta castear
+#                             if logical in ("part_pdg",) or src.endswith("_pdg"):
+#                                 arr = _strings_to_int_safe(arr)
+#                             # salida con nombre "part_*"
+#                             out[logical] = arr
+
+#             # ---------- Jets/taus p4 desempaquetados ----------
+#             # reco jet
+#             if ("reco_jet_p4s" in cols) and (("reco_jet_p4s" in want) or ("jet_p4" in want)):
+#                 jpx, jpy, jpz, jE = _unpack_p4(_get_arrow_as_ak(table, "reco_jet_p4s"))
+#                 if ak.num(jpx, axis=-1) == 1:
+#                     jpx, jpy, jpz, jE = jpx[...,0], jpy[...,0], jpz[...,0], jE[...,0]
+#                 out["jet_px"], out["jet_py"], out["jet_pz"], out["jet_E"] = jpx, jpy, jpz, jE
+
+#             # gen jet
+#             if ("gen_jet_p4s" in cols) and (("gen_jet_p4s" in want) or ("gen_jet_p4" in want)):
+#                 gpx, gpy, gpz, gE = _unpack_p4(_get_arrow_as_ak(table, "gen_jet_p4s"))
+#                 if ak.num(gpx, axis=-1) == 1:
+#                     gpx, gpy, gpz, gE = gpx[...,0], gpy[...,0], gpz[...,0], gE[...,0]
+#                 out["gen_jet_px"], out["gen_jet_py"], out["gen_jet_pz"], out["gen_jet_E"] = gpx, gpy, gpz, gE
+
+#             # gen tau (asociado al jet)
+#             if ("gen_jet_tau_p4s" in cols) and (("gen_jet_tau_p4s" in want) or ("gen_tau_p4" in want)):
+#                 tx, ty, tz, tE = _unpack_p4(_get_arrow_as_ak(table, "gen_jet_tau_p4s"))
+#                 if ak.num(tx, axis=-1) == 1:
+#                     tx, ty, tz, tE = tx[...,0], ty[...,0], tz[...,0], tE[...,0]
+#                 out["gen_tau_px"], out["gen_tau_py"], out["gen_tau_pz"], out["gen_tau_E"] = tx, ty, tz, tE
+
+#             # ---------- Decay mode ----------
+#             if ("tau_decaymode" in want) or ("tau_decaymode_str" in want):
+#                 dm_col = next((c for c in alias_map["tau_decaymode"] if c in cols), None)
+#                 if dm_col is not None:
+#                     dm_raw = _get_arrow_as_ak(table, dm_col)
+#                     dm_raw = ak.values_astype(dm_raw, np.int64)
+#                     out["tau_decaymode"] = dm_raw
+#                     if "tau_decaymode_str" in want:
+#                         codes = np.asarray(ak.to_numpy(dm_raw))
+#                         names = np.empty_like(codes, dtype=object)
+#                         for k, v in DM_MAPPING.items():
+#                             names[codes == k] = v
+#                         names[(codes < 0) | (codes > 15)] = "Unknown"
+#                         out["tau_decaymode_str"] = ak.Array(names)
+#                 else:
+#                     print(f"[WARN] No encontré columna de decay-mode en {ruta}. Busqué: {alias_map['tau_decaymode']}")
+
+#             # ---------- Construcción del record con solo lo pedido ----------
+#             # Si pediste explícitamente algún reco_cand_* y también part_*, ya añadimos part_* arriba.
+#             # Para pasar columnas crudas tal cual (si las pediste por nombre exacto):
+#             passthrough_cols = [
+#                 "reco_cand_charge","reco_cand_pdg",
+#                 "reco_cand_dxy","reco_cand_dz","reco_cand_dxy_err","reco_cand_dz_err",
+#                 "reco_cand_p4s","reco_jet_p4s","gen_jet_p4s","gen_jet_tau_p4s",
+#                 "gen_jet_tau_decaymode"
+#             ]
+#             for cname in passthrough_cols:
+#                 if cname in want and cname in cols and cname not in out:
+#                     out[cname] = _get_arrow_as_ak(table, cname)
+
+#             # Crea el record
+#             ak_array = ak.zip(out, depth_limit=1)
+
+#             # df_name y origin
+#             dataset_name = os.path.basename(nombre_archivo).split('.')[0]
+#             ak_array = ak.with_field(ak_array, dataset_name, "df_name")
+#             origin = dataset_name.split('_')[0]
+#             ak_array = ak.with_field(ak_array, origin, "origin")
+
+#             arrays_list.append(ak_array)
+
+#     if not arrays_list:
+#         raise RuntimeError("No se construyó ningún array. ¿Rutas/columnas correctas?")
+
+#     return ak.concatenate(arrays_list, axis=0)
+
+
+
 def read_datasets_parquet_semantic(
-    lista_nombres: Iterable[Iterable[str]],
-    variables: List[str],
-    path: str
+    lista_nombres,
+    variables,
+    path,
+    *,
+    keep_raw_p4: bool = False,      # Si True, también devuelve reco_jet_p4s / gen_*_p4s (raw)
+    add_df_name: bool = True,
+    add_origin: bool = True,
 ):
     """
-    Lector .parquet -> Awkward (estilo JetClass) con cálculo on-demand.
-
-    Args:
-      - lista_nombres: lista de listas con rutas relativas .parquet (como en tu YAML)
-      - variables: lista de variables deseadas (p.ej. ['part_px','part_py','part_pz','part_energy','part_deta','part_dphi'])
-      - path: carpeta base
-
-    Reconoce columnas del Fuτure dataset:
-      - 'reco_cand_p4s': lista de 4-vectores por jet (candidatos PF)
-      - 'reco_jet_p4s' : 4-vector del jet
-
-    Deriva automáticamente:
-      - part_px, part_py, part_pz, part_energy desde reco_cand_p4s
-      - part_deta, part_dphi usando el eje del jet (reco_jet_p4s)
-
-    Añade:
-      - 'df_name' y 'origin' por archivo.
+    Lector .parquet -> Awkward (estilo JetClass/Future) con normalización de nombres para *training*:
+      - Reglas de salida (canónicas, sin duplicados):
+          part_px, part_py, part_pz, part_energy, part_deta, part_dphi,
+          part_charge, part_pdg, part_dxy, part_dz, part_dxy_err, part_dz_err,
+          jet_pt, jet_eta, jet_phi, jet_energy,
+          gen_jet_tau_decaymode, tau_decaymode_str (opcional),
+          df_name, origin.
+      - Si pides `reco_cand_*`, lo devuelve renombrado como `part_*` y **NO** incluye el original.
+      - Si pides `reco_jet_p4s`, genera `jet_pt,jet_eta,jet_phi,jet_energy` y **NO** incluye el original
+        (a menos que `keep_raw_p4=True`).
     """
-    arrays_list = []
+    # --- 1) Canonicalización de pedidos ---
+    req = set(variables or [])
 
-    # Normaliza a listas por si vienen como dict_values
+    # Queremos exponer SIEMPRE nombres canónicos abajo:
+    # - part_* (por constituyente)
+    # - jet_*  (reco jet, escalar por jet)
+    # - gen_jet_tau_decaymode (int)
+    # - tau_decaymode_str (opcional)
+    canonical_want = set()
+
+    # Kinemática por partícula
+    for k in ("part_px","part_py","part_pz","part_energy","part_deta","part_dphi"):
+        if (k in req) or ("reco_cand_p4s" in req):  # pedir p4s implica derivar part_*
+            canonical_want.add(k)
+
+    # Alias de candidates → part_*
+    cand_pairs = [
+        ("part_charge",   {"reco_cand_charge","part_charge"}),
+        ("part_pdg",      {"reco_cand_pdg","part_pdg"}),
+        ("part_dxy",      {"reco_cand_dxy","part_dxy"}),
+        ("part_dz",       {"reco_cand_dz","part_dz"}),
+        ("part_dxy_err",  {"reco_cand_dxy_err","part_dxy_err"}),
+        ("part_dz_err",   {"reco_cand_dz_err","part_dz_err"}),
+    ]
+    for logical, aliases in cand_pairs:
+        if (logical in req) or (len(req & aliases) > 0):
+            canonical_want.add(logical)
+
+    # Jet kinematics (salida escalar por jet)
+    for k in ("jet_pt","jet_eta","jet_phi","jet_energy"):
+        if (k in req) or ("reco_jet_p4s" in req):
+            canonical_want.add(k)
+
+    # Decay mode (int) y string opcional
+    if ("gen_jet_tau_decaymode" in req) or ("tau_decaymode" in req):
+        canonical_want.add("gen_jet_tau_decaymode")
+    if "tau_decaymode_str" in req:
+        canonical_want.add("tau_decaymode_str")
+
+    # Siempre añadimos df_name y origin (útiles para tracking)
+    if add_df_name:
+        canonical_want.add("df_name")
+    if add_origin:
+        canonical_want.add("origin")
+
+    arrays_list = []
     grupos = [list(g) for g in lista_nombres]
 
     for grupo in tqdm(grupos, desc="Dataset groups"):
         for nombre_archivo in tqdm(grupo, desc="Individual dataset"):
             ruta = os.path.join(path, nombre_archivo)
-
-            # Lee metadata / columnas
             try:
                 table = pq.read_table(ruta)
             except Exception as e:
@@ -506,67 +494,140 @@ def read_datasets_parquet_semantic(
                 continue
 
             cols = set(table.column_names)
+            out  = {}
 
-            # Carga columnas crudas necesarias
-            cand_p4 = None
-            jet_p4  = None
+            # ---------- 2) part_* desde reco_cand_p4s ----------
+            need_part_kin = any(k in canonical_want for k in ("part_px","part_py","part_pz","part_energy","part_deta","part_dphi"))
+            if need_part_kin:
+                if "reco_cand_p4s" not in cols:
+                    raise KeyError(f"{ruta} no tiene 'reco_cand_p4s' y pediste part_*.")
+                cand_p4 = _get_arrow_as_ak(table, "reco_cand_p4s")
+                px, py, pz, E = _unpack_p4(cand_p4)
 
-            if "reco_cand_p4s" in cols:
-                cand_p4 = _safe_as_array(table["reco_cand_p4s"])  # [njet, npart, 4] o struct
-            else:
-                raise KeyError(f"El archivo {ruta} no contiene 'reco_cand_p4s'.")
+                if "part_px"     in canonical_want: out["part_px"] = px
+                if "part_py"     in canonical_want: out["part_py"] = py
+                if "part_pz"     in canonical_want: out["part_pz"] = pz
+                if "part_energy" in canonical_want: out["part_energy"] = E
 
-            if ("part_deta" in variables) or ("part_dphi" in variables):
+                if ("part_deta" in canonical_want) or ("part_dphi" in canonical_want):
+                    # eje del jet: si tenemos reco_jet_p4s, úsalo; si no, ∑ constituyentes
+                    if "reco_jet_p4s" in cols:
+                        jpx, jpy, jpz, jE = _unpack_p4(_get_arrow_as_ak(table, "reco_jet_p4s"))
+                        if ak.num(jpx, axis=-1) == 1:
+                            jpx, jpy, jpz, jE = jpx[...,0], jpy[...,0], jpz[...,0], jE[...,0]
+                    else:
+                        jpx = ak.sum(px, axis=-1)
+                        jpy = ak.sum(py, axis=-1)
+                        jpz = ak.sum(pz, axis=-1)
+
+                    peta = _eta_from_p(px, py, pz)
+                    pphi = _phi_from_p(px, py)
+                    jeta = _eta_from_p(jpx, jpy, jpz)
+                    jphi = _phi_from_p(jpx, jpy)
+
+                    jeta_b, peta_b = ak.broadcast_arrays(jeta, peta)
+                    jphi_b, pphi_b = ak.broadcast_arrays(jphi, pphi)
+
+                    if "part_deta" in canonical_want:
+                        out["part_deta"] = peta_b - jeta_b
+                    if "part_dphi" in canonical_want:
+                        out["part_dphi"] = _delta_phi(pphi_b, jphi_b)
+
+            # ---------- 3) Alias candidatos → part_* (sin duplicados) ----------
+            def _pick_first(_cands):
+                return next((c for c in _cands if c in cols), None)
+
+            if "part_charge" in canonical_want:
+                src = _pick_first(["reco_cand_charge","part_charge"])
+                if src is None:
+                    raise KeyError(f"{ruta}: no encontré 'reco_cand_charge' ni 'part_charge'")
+                out["part_charge"] = _get_arrow_as_ak(table, src)
+
+            if "part_pdg" in canonical_want:
+                src = _pick_first(["reco_cand_pdg","part_pdg"])
+                if src is None:
+                    raise KeyError(f"{ruta}: no encontré 'reco_cand_pdg' ni 'part_pdg'")
+                arr = _get_arrow_as_ak(table, src)
+                out["part_pdg"] = _strings_to_int_safe(arr)
+
+            for logical, candidates in {
+                "part_dxy": ["reco_cand_dxy","part_dxy"],
+                "part_dz":  ["reco_cand_dz","part_dz"],
+                "part_dxy_err": ["reco_cand_dxy_err","part_dxy_err"],
+                "part_dz_err":  ["reco_cand_dz_err","part_dz_err"],
+            }.items():
+                if logical in canonical_want:
+                    src = _pick_first(candidates)
+                    if src is None:
+                        raise KeyError(f"{ruta}: no encontré ninguna de {candidates}")
+                    out[logical] = _get_arrow_as_ak(table, src)
+
+            # ---------- 4) Jet kinematics → jet_pt, jet_eta, jet_phi, jet_energy ----------
+            need_jet = any(k in canonical_want for k in ("jet_pt","jet_eta","jet_phi","jet_energy"))
+            if need_jet:
                 if "reco_jet_p4s" not in cols:
-                    raise KeyError(f"Se pidió dη/dφ pero el archivo {ruta} no tiene 'reco_jet_p4s'.")
-                jet_p4 = _safe_as_array(table["reco_jet_p4s"])    # [njet, 4] o struct
-
-            # Desempaqueta 4-vectores de partículas
-            px, py, pz, E = _unpack_p4(cand_p4)
-
-            # Desempaqueta 4-vector del jet si hace falta
-            if jet_p4 is not None:
-                jpx, jpy, jpz, jE = _unpack_p4(jet_p4)
-                # asegúrate de tener eje por jet: si viene [njet,1] -> aplana
+                    raise KeyError(f"{ruta} no tiene 'reco_jet_p4s' y pediste jet_*.")
+                jpx, jpy, jpz, jE = _unpack_p4(_get_arrow_as_ak(table, "reco_jet_p4s"))
+                # Si vienen como longitud 1 por jet, aplana esa última dim
                 if ak.num(jpx, axis=-1) == 1:
-                    jpx, jpy, jpz, jE = jpx[..., 0], jpy[..., 0], jpz[..., 0], jE[..., 0]
+                    jpx, jpy, jpz, jE = jpx[...,0], jpy[...,0], jpz[...,0], jE[...,0]
 
+                # pt, eta, phi, energy
+                jpt  = np.sqrt(jpx*jpx + jpy*jpy)
                 jeta = _eta_from_p(jpx, jpy, jpz)
                 jphi = _phi_from_p(jpx, jpy)
+                if "jet_pt"      in canonical_want: out["jet_pt"] = jpt
+                if "jet_eta"     in canonical_want: out["jet_eta"] = jeta
+                if "jet_phi"     in canonical_want: out["jet_phi"] = jphi
+                if "jet_energy"  in canonical_want: out["jet_energy"] = jE
 
-            # Calcula derivados por partícula
-            out = {}
+                if keep_raw_p4 and ("reco_jet_p4s" in cols):
+                    out["reco_jet_p4s"] = _get_arrow_as_ak(table, "reco_jet_p4s")
 
-            # 4-vector plano estilo JetClass
-            if "part_px" in variables:      out["part_px"] = px
-            if "part_py" in variables:      out["part_py"] = py
-            if "part_pz" in variables:      out["part_pz"] = pz
-            if "part_energy" in variables:  out["part_energy"] = E
+            # ---------- 5) gen_jet_tau_decaymode (y opcional string) ----------
+            if ("gen_jet_tau_decaymode" in canonical_want) or ("tau_decaymode_str" in canonical_want):
+                dm_src = _pick_first(["gen_jet_tau_decaymode","gen_jet_tau_dm","tau_decaymode","gen_tau_decaymode"])
+                if dm_src is None:
+                    print(f"[WARN] No encontré columna de decay-mode en {ruta}. Busqué variantes estándar.")
+                else:
+                    dm_raw = ak.values_astype(_get_arrow_as_ak(table, dm_src), np.int64)
+                    # Exponer bajo nombre solicitado "gen_jet_tau_decaymode"
+                    if "gen_jet_tau_decaymode" in canonical_want:
+                        out["gen_jet_tau_decaymode"] = dm_raw
+                    if "tau_decaymode_str" in canonical_want:
+                        dmn = ak.to_numpy(dm_raw)
+                        names = np.empty_like(dmn, dtype=object)
+                        for k, v in DM_MAPPING.items():
+                            names[dmn == k] = v
+                        names[(dmn < 0) | (dmn > 15)] = "Unknown"
+                        out["tau_decaymode_str"] = ak.Array(names)
 
-            # dη, dφ relativos al eje del jet
-            if ("part_deta" in variables) or ("part_dphi" in variables):
-                peta = _eta_from_p(px, py, pz)
-                pphi = _phi_from_p(px, py)
-                # Broadcast eje del jet (njet,) -> (njet, npart)
-                if "part_deta" in variables:
-                    out["part_deta"] = peta - jeta[:, None]
-                if "part_dphi" in variables:
-                    # usar helper Δφ con broadcasting numpy
-                    dphi = _delta_phi(ak.to_numpy(pphi), ak.to_numpy(jphi)[:, None])
-                    out["part_dphi"] = ak.Array(dphi)
-
-            # Construye Awkward record con solo lo pedido
+            # ---------- 6) df_name / origin ----------
             ak_array = ak.zip(out, depth_limit=1)
 
-            # df_name y origin
-            dataset_name = os.path.basename(nombre_archivo).split('.')[0]
-            ak_array = ak.with_field(ak_array, dataset_name, "df_name")
-            origin = dataset_name.split('_')[0]
-            ak_array = ak.with_field(ak_array, origin, "origin")
+            if add_df_name:
+                dataset_name = os.path.basename(nombre_archivo).split('.')[0]
+                ak_array = ak.with_field(ak_array, dataset_name, "df_name")
+            if add_origin:
+                dataset_name = os.path.basename(nombre_archivo).split('.')[0]
+                origin = dataset_name.split('_')[0]
+                ak_array = ak.with_field(ak_array, origin, "origin")
 
             arrays_list.append(ak_array)
 
     if not arrays_list:
         raise RuntimeError("No se construyó ningún array. ¿Rutas/columnas correctas?")
 
-    return ak.concatenate(arrays_list, axis=0)
+    # Concatenación final (sin duplicados por nombre)
+    out_all = ak.concatenate(arrays_list, axis=0)
+
+    # Filtro final: deja únicamente las columnas canónicas solicitadas + df_name/origin (si están)
+    final_fields = [f for f in ["part_px","part_py","part_pz","part_energy",
+                                "part_deta","part_dphi",
+                                "part_charge","part_pdg","part_dxy","part_dz","part_dxy_err","part_dz_err",
+                                "jet_pt","jet_eta","jet_phi","jet_energy",
+                                "gen_jet_tau_decaymode","tau_decaymode_str",
+                                "df_name","origin"]
+                    if (f in ak.fields(out_all))]
+
+    return ak.zip({k: out_all[k] for k in final_fields}, depth_limit=1)

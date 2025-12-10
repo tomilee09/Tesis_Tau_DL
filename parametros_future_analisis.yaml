@@ -1,0 +1,52 @@
+# dataset: https://zenodo.org/records/6619768
+# /Users/tomilee09/Desktop/tesis/data
+qq:
+  # qq_train: future/qq_train.parquet
+  qq_test: future/qq_test.parquet
+
+z:
+  # z_train: future/z_train.parquet
+  z_test: future/z_test.parquet
+
+zh:
+  # zh_train: future/zh_train.parquet
+  zh_test: future/zh_test.parquet
+
+variables:
+  #  - part_charge
+  #  - part_isChargedHadron
+  #  - part_isNeutralHadron
+  #  - part_isPhoton
+  #  - part_isElectron
+  #  - part_isMuon
+  #  - part_d0val
+  #  - part_d0err
+  #  - part_dzval
+  #  - part_dzerr
+   - part_px
+   - part_py
+   - part_pz
+   - part_energy
+   - part_deta
+   - part_dphi
+  #  - tau_decaymode
+   - jet_pt
+   - jet_eta
+   - jet_phi
+   - jet_energy
+   # - jet_nparticles
+   # - jet_sdmass
+   # - jet_tau1
+   # - jet_tau2
+   # - jet_tau3
+   # - jet_tau4
+    # - reco_cand_p4s
+   - reco_cand_charge
+   - reco_cand_pdg
+   # - reco_jet_p4s
+   - reco_cand_dz
+   - reco_cand_dz_err
+   - reco_cand_dxy
+   - reco_cand_dxy_err
+   - gen_jet_tau_decaymode
+   # - tau_decaymode_str
